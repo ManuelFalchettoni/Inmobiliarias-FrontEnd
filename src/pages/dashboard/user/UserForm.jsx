@@ -10,7 +10,6 @@ import {
   Container,
   Group,
   PasswordInput,
-  SegmentedControl,
   Select,
   SimpleGrid,
   Text,
@@ -38,7 +37,11 @@ import {
   userDefaultValues,
   userValidation,
 } from '../../auth/user-form.js'
-import JoinAgencyForm from './JoinAgencyForm.jsx'
+import { useQuery } from '@tanstack/react-query'
+
+import AgencyRegistrationCode from '../../../components/AgencyRegistrationCode.jsx'
+import { queryKeys } from '../../../queries/keys.js'
+import { findAgency } from '../../../services/agencies.js'
 
 /** Desde el panel no hay términos que aceptar: los acepta quien se registra. */
 // Objeto -> lista de pares [clave, valor] -> sin 'acceptTerms' -> objeto otra vez.
@@ -52,7 +55,6 @@ const defaultValues = { ...withoutTerms(userDefaultValues), ...panelUserDefaultV
 
 /** Alta de usuario desde el panel (`/dashboard/usuarios/nuevo`), con rol e inmobiliaria. */
 export default function UserForm() {
-  const [mode, setMode] = useState('create')
   const [status, setStatus] = useState({ state: 'idle' })
   const abortRef = useRef(null)
   const { user: me, isAdmin } = useAuth()
@@ -61,6 +63,13 @@ export default function UserForm() {
   const agencies = useAgencyOptions(initialAgencyId)
   // Un usuario ADMIN solo lo crea otro admin: al resto el backend le da 403.
   const rolOptions = isAdmin ? USER_ROL_OPTIONS : USER_ROL_OPTIONS.filter((o) => o.value !== USER_ROL.ADMIN)
+  // La inmobiliaria propia, para mostrar su código de registro: la otra forma de
+  // sumar agentes es que se registren solos con ese código. El admin no tiene.
+  const ownAgency = useQuery({
+    queryKey: queryKeys.agencies.detail(me?.agencyId),
+    queryFn: ({ signal }) => findAgency(me.agencyId, { signal }),
+    enabled: me?.agencyId != null,
+  }).data
 
   const form = useForm({
     mode: 'uncontrolled',
@@ -119,30 +128,21 @@ export default function UserForm() {
             Alta de usuario
           </Title>
           <Text c="dimmed">
-            {mode === 'create'
-              ? 'Cree una cuenta con su rol y su inmobiliaria. Ninguno de los dos se puede cambiar después. La contraseña se guarda hasheada y el usuario puede cambiarla.'
-              : 'Sume a la inmobiliaria a alguien que ya se registró en la página, buscándolo por su email.'}
+            Cree una cuenta con su rol y su inmobiliaria. Ninguno de los dos se puede cambiar después. La
+            contraseña se guarda hasheada y el usuario puede cambiarla.
           </Text>
-          {/* El que se registra solo queda como USER sin inmobiliaria: se lo suma con join-agency. */}
-          <SegmentedControl
-            mt="md"
-            value={mode}
-            onChange={setMode}
-            data={[
-              { value: 'create', label: 'Crear cuenta nueva' },
-              { value: 'join', label: 'Sumar cuenta registrada' },
-            ]}
-          />
         </Container>
       </Box>
 
-      {mode === 'join' ? (
-        <Container size="md" py="xl">
-          <JoinAgencyForm />
-        </Container>
-      ) : (
       <form onSubmit={onSubmit} noValidate>
       <Container size="md" py="xl">
+        {/* Un agente también puede crearse la cuenta solo, con el código de registro. */}
+        {ownAgency && (
+          <Box mb="xl">
+            <AgencyRegistrationCode agency={ownAgency} canRegenerate />
+          </Box>
+        )}
+
         {status.state === 'created' && (
           <Alert
             color="success"
@@ -284,7 +284,6 @@ export default function UserForm() {
         </Card>
       </Container>
       </form>
-      )}
     </>
   )
 }

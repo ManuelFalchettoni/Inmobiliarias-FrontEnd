@@ -63,7 +63,6 @@ export default function DashboardLayout() {
   const { pathname } = useLocation()
   // RequireAuth (App.jsx) no deja llegar acá sin sesión: `user` siempre está.
   const { user, logout } = useAuth()
-  // Un USER solo tiene su cuenta: sin buscador ni avisos.
   const inPanel = hasRole(user, PANEL_ROLES)
   const navigate = useNavigate()
 
@@ -104,11 +103,11 @@ export default function DashboardLayout() {
             </UnstyledButton>
           </Group>
 
-          {/* Buscador y campana de avisos: un USER recibiría 403, no los ve. */}
+          {/* Buscador y campana de avisos. */}
           {inPanel && <HeaderSearch flex={1} maw={420} visibleFrom="md" />}
 
           <Group gap="md" wrap="nowrap">
-            {/* USER y ADMIN no tienen inmobiliaria propia: solo AGENCY y AGENT la ven. */}
+            {/* El ADMIN no tiene inmobiliaria propia: solo AGENCY y AGENT la ven. */}
             {user.agencyId != null && <AgencyBadge agencyId={user.agencyId} />}
             {inPanel && <AlertBell />}
             {/* El usuario que entró: lleva a Configuración. */}

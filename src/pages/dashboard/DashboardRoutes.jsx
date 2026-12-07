@@ -57,15 +57,13 @@ export default function DashboardRoutes() {
       {/* Ruta "envoltorio": no tiene path. Todas las de adentro se dibujan dentro
           del DashboardLayout, en el lugar donde el layout pone <Outlet />. */}
       <Route element={<DashboardLayout />}>
-        {/* `index`: qué mostrar en /dashboard a secas (un USER solo tiene su
-            cuenta). `replace` evita que esa dirección quede en el historial. */}
+        {/* `index`: qué mostrar en /dashboard a secas. `replace` evita que esa dirección quede en el historial. */}
         <Route index element={<Navigate to={homeFor(user)} replace />} />
 
-        {/* La cuenta propia: cualquier rol, USER incluido. */}
+        {/* La cuenta propia: cualquier rol. */}
         <Route path="configuracion" element={<AccountSettings />} />
 
-        {/* Todo lo demás es de ADMIN, AGENCY y AGENT: a un USER el backend le
-            responde 403, así que RoleGate muestra "Sin permiso" sin montar nada. */}
+        {/* Todo lo demás es de ADMIN, AGENCY y AGENT. */}
         <Route element={<RoleGate roles={PANEL_ROLES} />}>
           {/* Pantallas conectadas al backend. `:id` es un parámetro: en
               /propiedades/7/editar vale "7" y la pantalla lo lee con useParams().

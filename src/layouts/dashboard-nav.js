@@ -16,7 +16,7 @@ import { PANEL_ROLES, USER_ROL, hasRole } from '../services/users.js'
 export const DASHBOARD_ROOT = '/dashboard'
 export const SETTINGS_PATH = `${DASHBOARD_ROOT}/configuracion`
 
-/** Todos los roles, USER incluido: solo para la cuenta propia. */
+/** Todos los roles: la cuenta propia. */
 const ALL_ROLES = Object.values(USER_ROL)
 
 /**
@@ -54,7 +54,7 @@ const sections = [
         path: 'usuarios',
         label: 'Usuarios',
         icon: IconUsers,
-        description: 'Cuentas de la plataforma y su rol: USER, AGENT, AGENCY o ADMIN.',
+        description: 'Cuentas de la plataforma y su rol: AGENT, AGENCY o ADMIN.',
         action: { to: `${DASHBOARD_ROOT}/usuarios/nuevo`, label: 'Dar de alta un usuario' },
       },
       {
@@ -143,7 +143,7 @@ export const sectionsFor = (user) =>
 /** Ruta a la que entra `/dashboard` sin subruta. */
 export const DASHBOARD_INDEX = dashboardNav[0].to
 
-/** Inicio de cada uno: un USER solo tiene su cuenta. */
+/** Inicio de cada uno. */
 export const homeFor = (user) => (hasRole(user, PANEL_ROLES) ? DASHBOARD_INDEX : SETTINGS_PATH)
 
 /**

@@ -72,7 +72,7 @@ export class ApiError extends Error {
     return this.status === 401
   }
 
-  /** 403: hay sesión, pero el rol no tiene permiso (o es un USER sin inmobiliaria). */
+  /** 403: hay sesión, pero el rol no tiene permiso. */
   get isForbidden() {
     return this.status === 403
   }

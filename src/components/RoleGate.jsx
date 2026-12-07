@@ -4,7 +4,7 @@ import { IconArrowRight, IconLock } from '@tabler/icons-react'
 
 import { useAuth } from '../context/auth-context.js'
 import { homeFor } from '../layouts/dashboard-nav.js'
-import { USER_ROL, USER_ROL_LABEL, hasRole } from '../services/users.js'
+import { USER_ROL_LABEL, hasRole } from '../services/users.js'
 
 /**
  * Lo que ve quien entra a una pantalla de otro rol. El backend respondería 403
@@ -12,8 +12,6 @@ import { USER_ROL, USER_ROL_LABEL, hasRole } from '../services/users.js'
  */
 export function Forbidden() {
   const { user } = useAuth()
-  // Un USER (registro público) todavía no es de ninguna inmobiliaria.
-  const withoutAgency = user?.rol === USER_ROL.USER
 
   return (
     <Container size="sm" py="xl">
@@ -24,9 +22,7 @@ export function Forbidden() {
           </ThemeIcon>
           <Text fw={600}>Sin permiso</Text>
           <Text size="sm" c="dimmed" ta="center" maw={460}>
-            {withoutAgency
-              ? 'Tu cuenta todavía no pertenece a ninguna inmobiliaria. Pedile a la tuya que te sume con tu email.'
-              : `Tu rol (${USER_ROL_LABEL[user?.rol] ?? user?.rol}) no tiene acceso a esta sección.`}
+            {`Tu rol (${USER_ROL_LABEL[user?.rol] ?? user?.rol}) no tiene acceso a esta sección.`}
           </Text>
           <Button
             component={Link}

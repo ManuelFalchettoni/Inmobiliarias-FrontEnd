@@ -22,7 +22,6 @@ import {
   IconAlertTriangle,
   IconBuildingSkyscraper,
   IconChevronRight,
-  IconInfoCircle,
   IconLogout,
   IconPencil,
 } from '@tabler/icons-react'
@@ -33,7 +32,8 @@ import { useLookup } from '../../../hooks/useLookup.js'
 import { queryKeys } from '../../../queries/keys.js'
 import { AGENCY_STATUS_COLOR, AGENCY_STATUS_SHORT_LABEL, findAgency, formatCuit } from '../../../services/agencies.js'
 import { formatDate } from '../../../services/format.js'
-import { USER_ROL, USER_ROL_COLOR, USER_ROL_LABEL, findMe } from '../../../services/users.js'
+import { USER_MANAGER_ROLES, USER_ROL_COLOR, USER_ROL_LABEL, findMe, hasRole } from '../../../services/users.js'
+import AgencyRegistrationCode from '../../../components/AgencyRegistrationCode.jsx'
 import { AccountCard, PasswordCard, SectionCard } from '../user/UserAccountForms.jsx'
 
 /** "Juan Pérez" -> "JP"; "Manuel" -> "MA". */
@@ -88,7 +88,7 @@ function ProfileCard({ user, agency }) {
           <Text size="sm" c="dimmed">
             {user.agencyId != null
               ? `Inmobiliaria: ${agency?.publicName ?? `#${user.agencyId}`}`
-              : 'Sin inmobiliaria (registro público)'}
+              : 'Administrador de la plataforma'}
           </Text>
         </Box>
       </Group>
@@ -129,7 +129,7 @@ function Field({ label, children }) {
  * Inmobiliaria del usuario. El backend no deja cambiar la inmobiliaria de una
  * cuenta, pero sí editar los datos de la propia: el link lleva al formulario.
  */
-function AgencyCard({ agencyId, agency }) {
+function AgencyCard({ agencyId, agency, canRegenerate }) {
   return (
     <SectionCard
       icon={IconBuildingSkyscraper}
@@ -162,7 +162,10 @@ function AgencyCard({ agencyId, agency }) {
               ) : null}
             </Field>
           </SimpleGrid>
-          <Group justify="flex-end" mt="lg">
+          <Divider my="lg" />
+          <AgencyRegistrationCode agency={agency} canRegenerate={canRegenerate} bordered={false} />
+          <Divider my="lg" />
+          <Group justify="flex-end">
             <Button
               component={Link}
               to={`/dashboard/agencias/${agency.id}/editar`}
@@ -199,7 +202,7 @@ function SessionCard({ onLogout }) {
 
 /**
  * `/dashboard/configuracion`: la cuenta del usuario que inició sesión. Es la
- * única pantalla que puede usar un USER.
+ * misma pantalla para todos los roles.
  *
  * Los datos se piden frescos con `GET /api/users/me` (el backend saca la cuenta
  * de la cookie) y se editan con los mismos formularios que la edición de
@@ -218,8 +221,8 @@ export default function AccountSettings() {
   const user = query.data
   const agency = useLookup('agencies', [user?.agencyId], findAgency)[user?.agencyId]
 
-  // Si el rol o la inmobiliaria cambiaron desde el login (un USER al que una
-  // inmobiliaria acaba de sumar), la sesión se pone al día con lo que dice `/me`.
+  // Si el nombre o el email cambiaron desde el login, la sesión se pone al día
+  // con lo que dice `/me`.
   useEffect(() => {
     if (user) refreshUser(user)
   }, [user, refreshUser])
@@ -266,19 +269,17 @@ export default function AccountSettings() {
 
         {user && (
           <Stack gap="xl">
-            {/* El que se registra solo entra como USER: hasta que una inmobiliaria
-                lo sume (join-agency) solo puede ver y editar su cuenta. */}
-            {user.rol === USER_ROL.USER && (
-              <Alert color="blue" icon={<IconInfoCircle />} title="Tu cuenta todavía no es de ninguna inmobiliaria">
-                Para usar el panel, pedile a tu inmobiliaria que te sume con tu email ({user.email}). Cuando
-                lo haga, el menú se actualiza al volver a esta pantalla, sin registrarte de nuevo.
-              </Alert>
-            )}
             <ProfileCard user={user} agency={agency} />
             {/* `key`: si cambia la cuenta, el formulario arranca de cero con sus datos. */}
             <AccountCard key={user.id} user={user} onSaved={handleSaved} self />
             <PasswordCard user={user} self />
-            {user.agencyId != null && <AgencyCard agencyId={user.agencyId} agency={agency} />}
+            {user.agencyId != null && (
+              <AgencyCard
+                agencyId={user.agencyId}
+                agency={agency}
+                canRegenerate={hasRole(user, USER_MANAGER_ROLES)}
+              />
+            )}
             <SessionCard onLogout={handleLogout} />
           </Stack>
         )}

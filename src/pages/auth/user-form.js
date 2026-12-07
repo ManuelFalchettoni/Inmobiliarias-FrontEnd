@@ -1,7 +1,7 @@
 /**
  * Valores por defecto y validación del alta de usuario.
  *
- * Lo usan el registro público (`/registro`, rol fijo USER) y el alta desde el
+ * Lo usan el registro público (`/registro`, entra como AGENT) y el alta desde el
  * panel (`/dashboard/usuarios/nuevo`, con rol a elección). Las reglas replican
  * el `UserRequest` del backend para que el error aparezca antes del 400.
  */
@@ -23,6 +23,11 @@ export function describeUserError(error) {
   // inesperado del navegador. Solo los ApiError traen status y campos.
   if (!(error instanceof ApiError)) {
     return { message: 'Ocurrió un error inesperado al crear la cuenta.', fieldErrors: {} }
+  }
+  // El código de registro no existe o es de una inmobiliaria dada de baja.
+  if (error.status === 400 && String(error.message).toLowerCase() === 'invalid agency code') {
+    const message = 'El código no corresponde a ninguna inmobiliaria. Revisalo con tu inmobiliaria.'
+    return { message, fieldErrors: { agencyCode: message } }
   }
   if (error.isConflict) {
     const field = userConflictField(error.message)

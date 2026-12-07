@@ -19,7 +19,7 @@ const NUMBER_FORMAT = new Intl.NumberFormat('es-AR')
  * recurso, cuando una pantalla invalida ['properties'] (por ejemplo, al
  * publicar una propiedad), el total del menú se actualiza solo.
  * Si una falla, ese total queda en `null` y se muestra un guion. Solo se piden
- * los que el rol puede ver: un USER no ve ninguno.
+ * los que el rol puede ver.
  */
 function useWorkspaceTotals(user) {
   const entries = WORKSPACE_TOTALS.filter((entry) => hasRole(user, entry.roles))

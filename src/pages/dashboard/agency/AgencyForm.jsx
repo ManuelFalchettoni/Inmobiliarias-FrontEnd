@@ -52,6 +52,8 @@ import {
   updateAgency,
 } from '../../../services/agencies.js'
 import AgencyLogoCard from './AgencyLogoCard.jsx'
+import AgencyRegistrationCode from '../../../components/AgencyRegistrationCode.jsx'
+import { USER_MANAGER_ROLES, hasRole } from '../../../services/users.js'
 import AgencySummary from './AgencySummary.jsx'
 import {
   clearDraft,
@@ -114,6 +116,7 @@ function conflictFieldErrors(message) {
  */
 function AgencyEditor({ agency }) {
   const isEdit = agency != null
+  const { user } = useAuth()
   const back = useBackLink()
   // Acceso a la caché de React Query, para invalidarla después de guardar.
   const queryClient = useQueryClient()
@@ -311,6 +314,14 @@ function AgencyEditor({ agency }) {
               {status.agency?.id != null && ` con el identificador #${status.agency.id}`}. Estado
               actual: <b>{status.agency?.status}</b>.
             </Text>
+            {status.agency?.registrationCode && (
+              <Text size="sm" mb="xs">
+                Código de registro para sus agentes:{' '}
+                <Text span ff="monospace" fw={700}>
+                  {status.agency.registrationCode}
+                </Text>
+              </Text>
+            )}
             <Group gap="md">
               <Anchor component={Link} to="/dashboard/usuarios/nuevo" size="sm" fw={500}>
                 Crear el usuario de la agencia
@@ -355,6 +366,9 @@ function AgencyEditor({ agency }) {
             <Stack gap="xl">
               {/* El logo necesita una agencia que ya exista: en el alta no se muestra. */}
               {isEdit && <AgencyLogoCard agency={agency} />}
+              {isEdit && (
+                <AgencyRegistrationCode agency={agency} canRegenerate={hasRole(user, USER_MANAGER_ROLES)} />
+              )}
 
               <SectionCard
                 icon={IconBuildingSkyscraper}

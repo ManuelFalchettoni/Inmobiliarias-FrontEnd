@@ -6,17 +6,16 @@
  * cambio equivalente en Java.
  *
  * `/api/users/me` es la cuenta del usuario logueado: el backend la saca de la
- * cookie, no de la URL. Es lo único que puede usar un USER.
+ * cookie, no de la URL.
  */
 import { del, get, pageQuery, patch, post, put } from './api.js'
-import { formatCuit, normalizePhone, onlyDigits } from './agencies.js'
+import { formatCuit, normalizePhone, normalizeRegistrationCode, onlyDigits } from './agencies.js'
 
 export const USERS_ENDPOINT = '/api/users'
 export const REGISTER_ENDPOINT = '/api/auth/register'
 
-/** Refleja `enums/user/UserRol`. */
+/** Refleja `enums/user/UserRol`. No hay rol sin inmobiliaria: todos menos ADMIN tienen una. */
 export const USER_ROL = {
-  USER: 'USER',
   AGENT: 'AGENT',
   AGENCY: 'AGENCY',
   ADMIN: 'ADMIN',
@@ -26,7 +25,6 @@ export const USER_ROL = {
 // el `data` de un Select de Mantine. `value` es el código que entiende el
 // backend; `label`, lo que lee el usuario.
 export const USER_ROL_OPTIONS = [
-  { value: USER_ROL.USER, label: 'Usuario' },
   { value: USER_ROL.AGENT, label: 'Agente' },
   { value: USER_ROL.AGENCY, label: 'Agencia' },
   { value: USER_ROL.ADMIN, label: 'Administrador' },
@@ -38,19 +36,15 @@ export const USER_ROL_OPTIONS = [
 export const USER_ROL_LABEL = Object.fromEntries(USER_ROL_OPTIONS.map((o) => [o.value, o.label]))
 
 export const USER_ROL_COLOR = {
-  [USER_ROL.USER]: 'gray',
   [USER_ROL.AGENT]: 'blue',
   [USER_ROL.AGENCY]: 'grape',
   [USER_ROL.ADMIN]: 'red',
 }
 
 /** Rol que el backend asigna a las cuentas del registro público. */
-export const PUBLIC_SIGNUP_ROL = USER_ROL.USER
+export const PUBLIC_SIGNUP_ROL = USER_ROL.AGENT
 
-/**
- * Roles que entran al panel. USER (el que se registra solo y no es de ninguna
- * inmobiliaria) recibe 403 en todo menos en su cuenta.
- */
+/** Roles que entran al panel: todos. */
 export const PANEL_ROLES = [USER_ROL.ADMIN, USER_ROL.AGENCY, USER_ROL.AGENT]
 
 /** ¿El usuario tiene alguno de esos roles? Sin sesión, no. */
@@ -126,8 +120,8 @@ export function toUserUpdateRequest(values) {
 }
 
 /**
- * Valores del formulario -> `RegisterRequest`. Sin rol ni agencia: el backend
- * crea la cuenta como USER y sin inmobiliaria.
+ * Valores del formulario -> `AuthUserRequest`. Sin rol ni agencia: el backend
+ * crea la cuenta como AGENT de la inmobiliaria dueña de `agencyCode`.
  */
 export function toRegisterRequest(values) {
   return {
@@ -135,36 +129,9 @@ export function toRegisterRequest(values) {
     email: cleanEmail(values.email),
     password: values.password,
     phoneNumber: normalizePhone(values.phoneNumber),
+    agencyCode: normalizeRegistrationCode(values.agencyCode),
   }
 }
-
-// ------------------------------------------------- Sumar a una inmobiliaria
-
-export const JOIN_AGENCY_ENDPOINT = `${USERS_ENDPOINT}/join-agency`
-
-/** Roles que acepta `UserJoinAgencyService`: USER y ADMIN dan 403. */
-export const JOIN_AGENCY_ROL_OPTIONS = USER_ROL_OPTIONS.filter(
-  (o) => o.value === USER_ROL.AGENT || o.value === USER_ROL.AGENCY,
-)
-
-/**
- * Valores del formulario -> `UserJoinAgencyRequest`. `agencyId` solo lo usa el
- * admin: a una inmobiliaria el backend la suma siempre a la suya.
- */
-export function toJoinAgencyRequest(values) {
-  return {
-    email: cleanEmail(values.email),
-    rol: values.rol,
-    agencyId: values.agencyId ? Number(values.agencyId) : null,
-  }
-}
-
-/**
- * POST /api/users/join-agency -> 200 con el `UserResponse` actualizado.
- * 404 si no hay cuenta activa con ese email (o la agencia no existe), 409 si la
- * cuenta ya es de una inmobiliaria y 403 si el rol no es AGENT ni AGENCY.
- */
-export const joinAgency = (request, options) => post(JOIN_AGENCY_ENDPOINT, request, options)
 
 /** POST /api/auth/register -> 201 con el `UserResponse` creado. */
 export const registerUser = (request, options) => post(REGISTER_ENDPOINT, request, options)

@@ -186,6 +186,22 @@ export const listAgencies = (params, options) =>
 
 export const findAgency = (id, options) => get(`${AGENCIES_ENDPOINT}/${id}`, options)
 
+// ------------------------------------------------- Código de registro
+
+/** Largo del `registrationCode` (`AgencyRegistrationCodes.LENGTH` del backend). */
+export const REGISTRATION_CODE_LENGTH = 8
+
+/** Como lo compara el backend: sin espacios y en mayúsculas. */
+export const normalizeRegistrationCode = (value) => String(value ?? '').replace(/\s+/g, '').toUpperCase()
+
+/**
+ * PATCH /api/agencies/{id}/registration-code, sin body -> 200 con la
+ * inmobiliaria y su código nuevo. El anterior deja de servir. ADMIN y AGENCY;
+ * un AGENT recibe 403.
+ */
+export const regenerateRegistrationCode = (id, options) =>
+  patch(`${AGENCIES_ENDPOINT}/${id}/registration-code`, undefined, options)
+
 /**
  * Un `AgencyResponse` -> `AgencyRequest`, para un `PUT` que cambia un solo
  * campo: el `PUT` pisa todos, y `id`, `active` y las fechas no se aceptan.

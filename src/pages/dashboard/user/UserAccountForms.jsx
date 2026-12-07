@@ -5,7 +5,7 @@
  * Son dos formularios separados porque en el backend son dos pedidos distintos:
  * `PUT /api/users/{id}` (datos) y `PATCH /api/users/{id}/password` (contraseña).
  * Con `self`, la cuenta propia: `/api/users/me` y `/api/users/me/password`, que
- * puede usar cualquier rol (un USER no puede tocar `/api/users/{id}`).
+ * puede usar cualquier rol (un AGENT no puede tocar `/api/users/{id}`).
  */
 import { useEffect, useRef, useState } from 'react'
 import {

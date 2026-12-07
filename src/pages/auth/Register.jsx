@@ -5,11 +5,24 @@ import { useForm } from '@mantine/form'
 import { IconAlertTriangle } from '@tabler/icons-react'
 
 import AuthLayout from '../../layouts/AuthLayout.jsx'
-import { normalizePhone } from '../../services/agencies.js'
+import { REGISTRATION_CODE_LENGTH, normalizePhone, normalizeRegistrationCode } from '../../services/agencies.js'
 import { USER_LIMITS, registerUser, toRegisterRequest } from '../../services/users.js'
 import { describeUserError, userDefaultValues, userValidation } from './user-form.js'
 
-/** Registro público (`/registro`): crea una cuenta USER sin inmobiliaria. */
+/**
+ * Registro público (`/registro`): crea la cuenta de un agente. Pide el código
+ * de registro de su inmobiliaria; sin uno válido el backend no crea nada.
+ */
+const registerValidation = {
+  ...userValidation,
+  agencyCode: (value) => {
+    const code = normalizeRegistrationCode(value)
+    if (!code) return 'Indique el código de su inmobiliaria.'
+    if (code.length !== REGISTRATION_CODE_LENGTH) return `El código tiene ${REGISTRATION_CODE_LENGTH} caracteres.`
+    return null
+  },
+}
+
 export default function Register() {
   // useNavigate devuelve una función para cambiar de pantalla desde el código.
   const navigate = useNavigate()
@@ -24,9 +37,9 @@ export default function Register() {
   // campo al salir de él, no en cada tecla.
   const form = useForm({
     mode: 'uncontrolled',
-    initialValues: userDefaultValues,
+    initialValues: { ...userDefaultValues, agencyCode: '' },
     validateInputOnBlur: true,
-    validate: userValidation,
+    validate: registerValidation,
   })
 
   // Efecto sin código al montar, solo con limpieza: al salir de la pantalla se
@@ -88,8 +101,26 @@ export default function Register() {
         {/* `key` y `getInputProps` conectan el input con el formulario: valor,
             cambios y mensaje de error. El `...` pasa ese objeto como props. */}
         <TextInput
+          label="Código de la inmobiliaria"
+          placeholder="K7QM4XPA"
+          description="Te lo da tu inmobiliaria. Sin el código no se puede crear la cuenta."
+          autoComplete="off"
+          maxLength={REGISTRATION_CODE_LENGTH + 4}
+          size="md"
+          radius="md"
+          withAsterisk
+          styles={{ input: { fontFamily: 'monospace', letterSpacing: 2, textTransform: 'uppercase' } }}
+          key={form.key('agencyCode')}
+          {...form.getInputProps('agencyCode')}
+          onBlur={(event) => {
+            form.setFieldValue('agencyCode', normalizeRegistrationCode(event.currentTarget.value))
+            form.validateField('agencyCode')
+          }}
+        />
+        <TextInput
           label="Nombre"
           placeholder="María Pérez"
+          mt="md"
           description={`Entre ${USER_LIMITS.name.min} y ${USER_LIMITS.name.max} caracteres`}
           autoComplete="name"
           maxLength={USER_LIMITS.name.max}
