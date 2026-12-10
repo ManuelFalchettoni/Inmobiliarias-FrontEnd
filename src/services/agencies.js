@@ -186,6 +186,58 @@ export const listAgencies = (params, options) =>
 
 export const findAgency = (id, options) => get(`${AGENCIES_ENDPOINT}/${id}`, options)
 
+// ------------------------------------------------- Alta desde la web
+
+/**
+ * Pública, sin sesión: una inmobiliaria pide su cuenta. El backend crea la
+ * inmobiliaria (PENDING) y su usuario AGENCY, y le manda a Zaguan un mail para
+ * aprobarla. Hasta entonces ese usuario no puede entrar (403 en el login).
+ */
+export const AGENCY_SIGNUP_ENDPOINT = '/api/agency-signup-requests'
+
+/** Refleja el `AgencySignupRequest` del backend. */
+export const AGENCY_SIGNUP_LIMITS = {
+  contactName: { min: 3, max: 60 },
+  message: { max: 1000 },
+}
+
+/** Traduce los valores del formulario al `AgencySignupRequest`. */
+export function toAgencySignupRequest(values) {
+  const webURL = normalizeWebUrl(values.webURL)
+  const message = values.message.trim()
+
+  return {
+    contactName: values.contactName.trim().replace(/\s+/g, ' '),
+    companyName: values.companyName.trim(),
+    publicName: values.publicName.trim(),
+    cuit: formatCuit(values.cuit),
+    email: values.email.trim().toLowerCase(),
+    password: values.password,
+    phoneNumber: normalizePhone(values.phoneNumber),
+    address: values.address.trim().replace(/\s+/g, ' '),
+    webURL: webURL || null,
+    message: message || null,
+  }
+}
+
+/** POST -> 204. 409 si un dato único ya existe, 429 si la IP pidió demasiadas, 503 si el mail no salió. */
+export const requestAgencySignup = (request, options) => post(AGENCY_SIGNUP_ENDPOINT, request, options)
+
+/**
+ * Traduce un 409 del alta al campo que lo causó. Los mensajes son "Cuit already
+ * registered: ...", "Company name ...", "Email ...", "Phone number ..." y
+ * "Address ..." (de la inmobiliaria o de un usuario).
+ */
+export function agencyConflictField(message) {
+  const normalized = String(message ?? '').toLowerCase()
+  if (normalized.startsWith('cuit')) return 'cuit'
+  if (normalized.startsWith('company name')) return 'companyName'
+  if (normalized.startsWith('email')) return 'email'
+  if (normalized.startsWith('phone')) return 'phoneNumber'
+  if (normalized.startsWith('address')) return 'address'
+  return null
+}
+
 // ------------------------------------------------- Código de registro
 
 /** Largo del `registrationCode` (`AgencyRegistrationCodes.LENGTH` del backend). */

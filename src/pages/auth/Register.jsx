@@ -204,6 +204,12 @@ export default function Register() {
           Iniciá sesión
         </Anchor>
       </Text>
+      <Text mt="xs">
+        ¿Querés registrar tu inmobiliaria?{' '}
+        <Anchor component={Link} to="/registro-inmobiliaria" fw={500}>
+          Pedí la cuenta
+        </Anchor>
+      </Text>
     </AuthLayout>
   )
 }

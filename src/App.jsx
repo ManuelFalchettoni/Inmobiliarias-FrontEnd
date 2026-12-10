@@ -4,6 +4,7 @@ import { Center, Loader } from '@mantine/core'
 
 import { NotFoundPage } from './components/NotFound.jsx'
 import { useAuth } from './context/auth-context.js'
+import AgencySignup from './pages/auth/AgencySignup.jsx'
 import Login from './pages/auth/Login.jsx'
 import Register from './pages/auth/Register.jsx'
 import ResetPassword from './pages/auth/ResetPassword.jsx'
@@ -55,6 +56,8 @@ export default function App() {
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Register />} />
+      {/* Una inmobiliaria pide su cuenta; Zaguan la aprueba desde un mail. */}
+      <Route path="/registro-inmobiliaria" element={<AgencySignup />} />
       {/* Adonde lleva el link del mail de recuperación. Sin sesión, como el login. */}
       <Route path={RESET_PASSWORD_PATH} element={<ResetPassword />} />
 

@@ -156,11 +156,15 @@ export default function Login() {
       // El backend no dice cuál a propósito, y acá tampoco.
       // 400: la contraseña no cumple 8 a 20 caracteres; tampoco puede ser correcta.
       const badCredentials = error instanceof ApiError && (error.status === 401 || error.status === 400)
+      // 403: la contraseña es correcta, pero su inmobiliaria todavía no fue aprobada.
+      const pendingAgency = error instanceof ApiError && error.status === 403
       setStatus({
         state: 'error',
         message: badCredentials
           ? 'El email o la contraseña no son correctos.'
-          : error.message ?? 'Ocurrió un error inesperado al iniciar sesión.',
+          : pendingAgency
+            ? 'Tu inmobiliaria todavía no fue verificada. Te avisamos por mail cuando esté aprobada.'
+            : error.message ?? 'Ocurrió un error inesperado al iniciar sesión.',
       })
     }
   }
@@ -262,6 +266,12 @@ export default function Login() {
         ¿No tenés una cuenta?{' '}
         <Anchor component={Link} to="/registro" fw={500}>
           Registrate
+        </Anchor>
+      </Text>
+      <Text mt="xs">
+        ¿Tenés una inmobiliaria?{' '}
+        <Anchor component={Link} to="/registro-inmobiliaria" fw={500}>
+          Registrala
         </Anchor>
       </Text>
     </AuthLayout>
