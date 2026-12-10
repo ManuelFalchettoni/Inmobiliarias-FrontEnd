@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://zaguan-api.onrender.com/api/:path*"
+      "destination": "https://inmobiliarias-backend-production.up.railway.app/api/:path*"
     },
     {
       "source": "/((?!assets/).*)",
